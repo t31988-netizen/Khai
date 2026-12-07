@@ -1,12 +1,15 @@
 <#
   Giu phien dang nhap trang Quan ly van ban (QLVB) Lai Chau.
-  Moi lan chay: voi moi trinh duyet dang mo (Chrome, Edge), mo trang QLVB
+  Moi lan chay: voi moi ho so Chrome (Chrome phai dang mo), mo trang QLVB
   trong mot cua so moi (dung chung cookie dang nhap), doi trang tai xong,
   roi dong dung cua so vua mo. Trinh duyet chua mo thi bo qua.
 #>
 param(
     [string]$Url = 'https://qlvb.laichau.gov.vn/qlvbdh_lcu/main?lang=vi',
-    [int]$WaitSeconds = 20
+    [int]$WaitSeconds = 20,
+    # Ten ho so (profile) Chrome da dang nhap QLVB. Mac dinh 'Default'.
+    # Dung 2 tai khoan tren 2 ho so: -Profiles 'Default','Profile 1'
+    [string[]]$Profiles = @('Default')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,10 +50,7 @@ $Browsers = @(
     @{ Name = 'Chrome'; Process = 'chrome'; Paths = @(
         "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
         "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
-        "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") },
-    @{ Name = 'Edge'; Process = 'msedge'; Paths = @(
-        "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
-        "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") }
+        "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") }
 )
 
 function Get-Pids($procName) {
@@ -59,16 +59,17 @@ function Get-Pids($procName) {
     return ,$set
 }
 
-foreach ($b in $Browsers) {
+foreach ($b in $Browsers) { foreach ($prof in $Profiles) {
+    $tag = "$($b.Name) [$prof]"
     try {
         $exe = $b.Paths | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-        if (-not $exe) { Write-Log "$($b.Name): chua cai dat, bo qua."; continue }
+        if (-not $exe) { Write-Log "${tag}: chua cai dat, bo qua."; continue }
 
         $pids = Get-Pids $b.Process
-        if ($pids.Count -eq 0) { Write-Log "$($b.Name): dang dong, bo qua (hay mo va dang nhap san)."; continue }
+        if ($pids.Count -eq 0) { Write-Log "${tag}: dang dong, bo qua (hay mo va dang nhap san)."; continue }
 
         $before = [Win]::BrowserWindows($pids)
-        Start-Process -FilePath $exe -ArgumentList @('--new-window', $Url)
+        Start-Process -FilePath $exe -ArgumentList @("--profile-directory=`"$prof`"", '--new-window', $Url)
 
         # Tim cua so moi xuat hien
         $new = @()
@@ -77,12 +78,12 @@ foreach ($b in $Browsers) {
             $after = [Win]::BrowserWindows((Get-Pids $b.Process))
             $new = @($after | Where-Object { $before -notcontains $_ })
         }
-        if ($new.Count -eq 0) { Write-Log "$($b.Name): da mo trang nhung khong tim thay cua so moi de dong."; continue }
+        if ($new.Count -eq 0) { Write-Log "${tag}: da mo trang nhung khong tim thay cua so moi de dong."; continue }
 
         Start-Sleep -Seconds $WaitSeconds
         foreach ($h in $new) { [void][Win]::PostMessage([IntPtr]$h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) } # WM_CLOSE
-        Write-Log "$($b.Name): da truy cap trang QLVB va dong cua so."
+        Write-Log "${tag}: da truy cap trang QLVB va dong cua so."
     } catch {
-        Write-Log "$($b.Name): LOI - $($_.Exception.Message)"
+        Write-Log "${tag}: LOI - $($_.Exception.Message)"
     }
-}
+} }
