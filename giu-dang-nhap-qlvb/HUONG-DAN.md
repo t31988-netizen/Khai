@@ -17,5 +17,10 @@ không đăng xuất bạn.
 ## Lưu ý
 - Chrome đang đóng thì bỏ qua (mở lại sẽ mất phiên nếu web dùng cookie phiên).
 - Chỉ chạy khi bạn đang đăng nhập Windows; máy ngủ/khóa phiên thì không chạy.
-- Dùng 2 tài khoản trên 2 hồ sơ Chrome: sửa dòng `[string[]]$Profiles = @('Default')`
-  trong `giu-dang-nhap.ps1` thành `@('Default','Profile 1')` (tên hồ sơ xem ở `chrome://version`, mục *Profile Path*).
+- Mặc định chạy cho **mọi hồ sơ Chrome** trên máy. Muốn giới hạn: sửa dòng
+  `[string[]]$Profiles = @()` thành ví dụ `@('Default','Profile 1')`
+  (tên hồ sơ xem ở `chrome://version`, mục *Profile Path*).
+
+## Cài nhanh
+Mở PowerShell, dán toàn bộ nội dung `cai-dat-nhanh.ps1`, Enter.
+Script được cài vào `%LOCALAPPDATA%\GiuDangNhapQLVB`.

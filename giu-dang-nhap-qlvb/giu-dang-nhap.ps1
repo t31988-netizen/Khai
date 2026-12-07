@@ -7,9 +7,9 @@
 param(
     [string]$Url = 'https://qlvb.laichau.gov.vn/qlvbdh_lcu/main?lang=vi',
     [int]$WaitSeconds = 20,
-    # Ten ho so (profile) Chrome da dang nhap QLVB. Mac dinh 'Default'.
-    # Dung 2 tai khoan tren 2 ho so: -Profiles 'Default','Profile 1'
-    [string[]]$Profiles = @('Default')
+    # Ten ho so (profile) Chrome. De trong = tat ca ho so Chrome tren may.
+    # Chi dinh cu the: -Profiles 'Default','Profile 1'
+    [string[]]$Profiles = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,7 +19,7 @@ function Write-Log([string]$msg) {
     Add-Content -Path $LogFile -Value $line -Encoding UTF8
 }
 
-Add-Type -TypeDefinition @'
+Add-Type -TypeDefinition @"
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -44,7 +44,7 @@ public static class Win {
         return r;
     }
 }
-'@
+"@
 
 $Browsers = @(
     @{ Name = 'Chrome'; Process = 'chrome'; Paths = @(
@@ -57,6 +57,14 @@ function Get-Pids($procName) {
     $set = New-Object 'System.Collections.Generic.HashSet[uint32]'
     Get-Process -Name $procName -ErrorAction SilentlyContinue | ForEach-Object { [void]$set.Add([uint32]$_.Id) }
     return ,$set
+}
+
+if (-not $Profiles -or $Profiles.Count -eq 0) {
+    try {
+        $ls = Get-Content "$env:LOCALAPPDATA\Google\Chrome\User Data\Local State" -Raw -Encoding UTF8 | ConvertFrom-Json
+        $Profiles = @($ls.profile.info_cache.PSObject.Properties.Name)
+    } catch { }
+    if (-not $Profiles -or $Profiles.Count -eq 0) { $Profiles = @('Default') }
 }
 
 foreach ($b in $Browsers) { foreach ($prof in $Profiles) {
