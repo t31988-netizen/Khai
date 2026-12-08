@@ -21,6 +21,10 @@ không đăng xuất bạn.
   `[string[]]$Profiles = @()` thành ví dụ `@('Default','Profile 1')`
   (tên hồ sơ xem ở `chrome://version`, mục *Profile Path*).
 
+- **Thêm trang web khác**: trong `giu-dang-nhap.ps1`, thêm địa chỉ vào danh sách
+  `$Urls`, mỗi trang một dòng, cách nhau bằng dấu phẩy. Các trang mở thành các tab
+  trong cùng một cửa sổ rồi đóng cùng lúc. Bạn phải đăng nhập sẵn từng trang trong Chrome.
+
 ## Cài nhanh
 Mở PowerShell, dán toàn bộ nội dung `cai-dat-nhanh.ps1`, Enter.
 Script được cài vào `%LOCALAPPDATA%\GiuDangNhapQLVB`.
