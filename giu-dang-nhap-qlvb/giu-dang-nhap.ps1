@@ -1,11 +1,15 @@
 <#
   Giu phien dang nhap trang Quan ly van ban (QLVB) Lai Chau.
-  Moi lan chay: voi moi ho so Chrome (Chrome phai dang mo), mo trang QLVB
-  trong mot cua so moi (dung chung cookie dang nhap), doi trang tai xong,
+  Moi lan chay: voi moi ho so Chrome (Chrome phai dang mo), mo cac trang
+  trong $Urls (moi trang mot tab) trong mot cua so moi (dung chung cookie
+  dang nhap), doi trang tai xong,
   roi dong dung cua so vua mo. Trinh duyet chua mo thi bo qua.
 #>
 param(
-    [string]$Url = 'https://qlvb.laichau.gov.vn/qlvbdh_lcu/main?lang=vi',
+    # Cac trang can giu dang nhap. Them trang moi: them mot dong '...', vao danh sach.
+    [string[]]$Urls = @(
+        'https://qlvb.laichau.gov.vn/qlvbdh_lcu/main?lang=vi'
+    ),
     [int]$WaitSeconds = 20,
     # Ten ho so (profile) Chrome. De trong = tat ca ho so Chrome tren may.
     # Chi dinh cu the: -Profiles 'Default','Profile 1'
@@ -77,7 +81,7 @@ foreach ($b in $Browsers) { foreach ($prof in $Profiles) {
         if ($pids.Count -eq 0) { Write-Log "${tag}: dang dong, bo qua (hay mo va dang nhap san)."; continue }
 
         $before = [Win]::BrowserWindows($pids)
-        Start-Process -FilePath $exe -ArgumentList @("--profile-directory=`"$prof`"", '--new-window', $Url)
+        Start-Process -FilePath $exe -ArgumentList (@("--profile-directory=`"$prof`"", '--new-window') + $Urls)
 
         # Tim cua so moi xuat hien
         $new = @()
@@ -90,7 +94,7 @@ foreach ($b in $Browsers) { foreach ($prof in $Profiles) {
 
         Start-Sleep -Seconds $WaitSeconds
         foreach ($h in $new) { [void][Win]::PostMessage([IntPtr]$h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) } # WM_CLOSE
-        Write-Log "${tag}: da truy cap trang QLVB va dong cua so."
+        Write-Log "${tag}: da truy cap $($Urls.Count) trang va dong cua so."
     } catch {
         Write-Log "${tag}: LOI - $($_.Exception.Message)"
     }
